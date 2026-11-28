@@ -4,6 +4,7 @@ using System.IO;
 using DotVVM.Framework.Controls;
 using System.Linq;
 using System.Data;
+using System.Text.RegularExpressions;
 using System;
 using oostfraeiskorg.Services;
 
@@ -193,6 +194,8 @@ public class Searcher
                 }
             }
 
+            dictionaryEntry.Wortart = dictionaryRow.Wortart;
+            dictionaryEntry.StandardReference = ParseStandardReference(dictionaryRow.Standardform);
             allEntries.Add(dictionaryEntry);
         }
 
@@ -251,64 +254,165 @@ public class Searcher
     /// <summary>
     /// Sorts dictionary entries by relevance based on where the search term appears.
     /// Priority order:
-    /// 1. Search term is an exact standalone match as the first item (e.g., "gehen" or "gehen; ..." or "gehen, ...")
-    /// 2. Search term appears as a standalone item elsewhere in the list
-    /// 3. Search term appears at the start of a phrase (e.g., "gehen an einer Stütze")
-    /// 4. Search term is contained within other text
-    /// Alphabetical by Frisian word within each group
+    /// 0. Search term is the first item, not labelled as figurative or regional usage
+    /// 1. Search term is an exact item later in the list
+    /// 2. Search term starts the first item as a phrase
+    /// 3. Search term starts another item as a phrase
+    /// 4. Search term only appears in a figurative/register item, or is contained in other text
+    /// Labels like "anatom.:" and brackets are removed before comparing.
+    /// Places, interjections and exclamations are capped at level 4.
+    /// Within a level the position of the match counts, then alphabetical by Frisian word.
     /// </summary>
     private static List<DictionaryEntry> SortByRelevance(List<DictionaryEntry> entries, string searchTerm, string searchDirection)
     {
         var searchLower = searchTerm.ToLower();
         bool searchingFrisian = searchDirection.StartsWith("frs>", StringComparison.OrdinalIgnoreCase);
 
+        var ownRelevance = entries.ToDictionary(e => e, e => GetRelevance(e, searchLower, searchingFrisian));
+        var byWord = entries.GroupBy(e => e.Frisian).ToDictionary(g => g.Key, g => g.ToList());
+
         return entries
-            .OrderBy(entry =>
-            {
-                // Get the text to check based on search direction
-                string textToCheck = searchingFrisian ? entry.Frisian : entry.Translation;
-                if (string.IsNullOrEmpty(textToCheck))
-                    return 5; // No match, lowest priority
-
-                var textLower = textToCheck.ToLower();
-
-                // Split into individual items by semicolon
-                var items = textLower.Split(';', StringSplitOptions.RemoveEmptyEntries)
-                    .Select(s => s.Trim())
-                    .ToList();
-
-                // Check if the first item is an exact match or starts with search term followed by comma
-                var firstItem = items.FirstOrDefault() ?? "";
-                if (IsExactOrCommaMatch(firstItem, searchLower))
-                    return 0; // Highest priority: exact match as first item
-
-                // Check if any other item is an exact match
-                for (int i = 1; i < items.Count; i++)
-                {
-                    if (IsExactOrCommaMatch(items[i], searchLower))
-                        return 1; // High priority: exact match in list but not first
-                }
-
-                // Check if search term is the first item but followed by more words (phrase starting with search term)
-                if (firstItem.StartsWith(searchLower + " "))
-                    return 2; // Medium priority: first item starts with search term as a phrase
-
-                // Check if any item starts with the search term (phrase match)
-                foreach (var item in items)
-                {
-                    if (item.StartsWith(searchLower + " "))
-                        return 3; // Lower priority: some item starts with search term
-                }
-
-                // Search term is contained somewhere
-                if (textLower.Contains(searchLower))
-                    return 4; // Lowest match priority
-
-                return 5; // No direct match
-            })
-            .ThenBy(entry => entry.Frisian, StringComparer.OrdinalIgnoreCase) // Alphabetical within same relevance
+            .OrderBy(entry => GetEffectiveRelevance(entry, ownRelevance, byWord, new HashSet<DictionaryEntry>()))
+            .ThenBy(entry => entry.Frisian, StringComparer.OrdinalIgnoreCase)
             .ToList();
     }
+
+    private static (int Level, int Sub, int Position, int Ref) GetEffectiveRelevance(
+        DictionaryEntry entry,
+        Dictionary<DictionaryEntry, (int Level, int Sub, int Position)> ownRelevance,
+        Dictionary<string, List<DictionaryEntry>> byWord,
+        HashSet<DictionaryEntry> visiting)
+    {
+        var (level, sub, position) = ownRelevance[entry];
+        var reference = entry.StandardReference;
+        if (string.IsNullOrEmpty(reference) || reference == entry.Frisian
+            || !byWord.TryGetValue(reference, out var targets) || visiting.Contains(entry))
+            return (level, sub, position, 0);
+
+        visiting.Add(entry);
+        (int Level, int Sub, int Position, int Ref)? best = null;
+        foreach (var target in targets)
+        {
+            var candidate = GetEffectiveRelevance(target, ownRelevance, byWord, visiting);
+            if (best == null || candidate.CompareTo(best.Value) < 0)
+                best = candidate;
+        }
+        visiting.Remove(entry);
+
+        if (best == null)
+            return (level, sub, position, 0);
+        return (best.Value.Level, best.Value.Sub, best.Value.Position, 1);
+    }
+
+    private static string ParseStandardReference(string standardform)
+    {
+        if (string.IsNullOrWhiteSpace(standardform))
+            return null;
+        var reference = standardform.Replace(">>", "").Trim();
+        return reference.Length == 0 || reference == "-" ? null : reference;
+    }
+
+    private static (int Level, int Sub, int Position) GetRelevance(DictionaryEntry entry, string searchLower, bool searchingFrisian)
+    {
+        string textToCheck = searchingFrisian ? entry.Frisian : entry.Translation;
+        if (string.IsNullOrEmpty(textToCheck))
+            return (5, 0, 0);
+
+        var textLower = textToCheck.ToLower();
+        int shortForm = IsShortForm(entry.Translation) ? 100 : 0;
+
+        if (CappedWortarten.Contains(entry.Wortart ?? ""))
+            return textLower.Contains(searchLower) ? (4, shortForm, 0) : (5, shortForm, 0);
+
+        var items = NormalizeItems(textLower);
+        if (items.Count == 0)
+            return (5, shortForm, 0);
+
+        var (first, firstDemoted) = items[0];
+        if (!firstDemoted && IsExactOrCommaMatch(first, searchLower))
+            return (0, shortForm, 0);
+
+        for (int i = 1; i < items.Count; i++)
+        {
+            if (!items[i].Demoted && IsExactOrCommaMatch(items[i].Text, searchLower))
+                return (1, shortForm, i);
+        }
+
+        for (int i = 0; i < items.Count; i++)
+        {
+            if (!items[i].Demoted && IsCommaPartMatch(items[i].Text, searchLower))
+                return (1, shortForm + 1, i);
+        }
+
+        if (!firstDemoted && first.StartsWith(searchLower + " "))
+            return (2, shortForm, 0);
+
+        for (int i = 0; i < items.Count; i++)
+        {
+            if (!items[i].Demoted && items[i].Text.StartsWith(searchLower + " "))
+                return (3, shortForm, i);
+        }
+
+        for (int i = 0; i < items.Count; i++)
+        {
+            if (IsExactOrCommaMatch(items[i].Text, searchLower) || IsCommaPartMatch(items[i].Text, searchLower) || items[i].Text.StartsWith(searchLower + " "))
+                return (4, shortForm + 1, i);
+        }
+
+        if (textLower.Contains(searchLower))
+            return (4, shortForm, 0);
+
+        return (5, shortForm, 0);
+    }
+
+    private static bool IsCommaPartMatch(string item, string searchTerm)
+    {
+        return item.Split(',').Select(part => part.Trim()).Contains(searchTerm);
+    }
+
+    private static List<(string Text, bool Demoted)> NormalizeItems(string textLower)
+    {
+        var items = new List<(string Text, bool Demoted)>();
+        foreach (var raw in textLower.Split(';'))
+        {
+            var s = raw.Trim();
+            if (s.Length == 0)
+                continue;
+
+            bool demoted = false;
+            if (s.Contains(':') || s.Contains('('))
+            {
+                var label = LabelPattern.Match(s);
+                if (label.Success)
+                {
+                    var name = label.Groups[1].Value;
+                    demoted = DemotedLabels.Contains(name) || name.StartsWith("fig", StringComparison.OrdinalIgnoreCase);
+                    s = s.Substring(label.Length);
+                }
+                s = ParenthesisPattern.Replace(s, "").Trim().TrimEnd(',').Trim();
+                s = WhitespacePattern.Replace(s, " ");
+            }
+            items.Add((s, demoted));
+        }
+        return items;
+    }
+
+    private static bool IsShortForm(string translation)
+    {
+        return translation != null && translation.Contains("(Kurzform", StringComparison.OrdinalIgnoreCase);
+    }
+
+    private static readonly Regex LabelPattern = new Regex(@"^((?:[mw]\. ?Vn)|[^\s:;,()]{1,25}?)\.?\s*:\s*", RegexOptions.Compiled | RegexOptions.IgnoreCase);
+    private static readonly Regex ParenthesisPattern = new Regex(@"\s*\([^)]*\)", RegexOptions.Compiled);
+    private static readonly Regex WhitespacePattern = new Regex(@"\s+", RegexOptions.Compiled);
+    private static readonly HashSet<string> DemotedLabels = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "geogr", "nn", "m. vn", "w. vn", "scherz", "scherzh", "kinderspr", "kinderr", "schimpfw", "vulg", "ugs", "abw"
+    };
+    private static readonly HashSet<string> CappedWortarten = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "Ortsname", "Ausruf", "Interjektion"
+    };
 
     /// <summary>
     /// Checks if the item is an exact match for the search term, or if it's the search term 

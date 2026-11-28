@@ -14,6 +14,8 @@ public class DictionaryEntry
     public long ID { get; set; }
     public string Number { get; set; }
     public bool IsPhrase { get; set; }
+    public string Wortart { get; set; } = "";
+    public string StandardReference { get; set; }
     public string PhraseParent { get; set; }
     public List<DictionaryEntry> Phrases { get; set; }
     public bool HasPhrases => Phrases != null && Phrases.Count > 0;
