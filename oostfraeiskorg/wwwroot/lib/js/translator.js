@@ -6,6 +6,8 @@ class App {
         this.context = context;
 
         const input = document.getElementById('input');
+        this.status = document.getElementById('translator-status');
+        this.configureKeyboardOrder(input);
 
         input.addEventListener("focus", (event) => {
             this.context.namedCommands["DeactivateFeedback"]();
@@ -13,28 +15,104 @@ class App {
 
         var charCount = document.getElementById('charCount');
 
-        input.addEventListener('input', function () {
+        input.addEventListener('input', () => {
+            this.status.textContent = '';
             charCount.textContent = input.value.length + '/' + input.maxLength;
-            dotvvm.patchState({ TtsAudioUrl: "", TtsErrorMessage: "" });
+            dotvvm.patchState({ TranslationErrorMessage: '', TtsAudioUrl: "", TtsErrorMessage: "", TtsNotice: "" });
         });
 
         charCount.textContent = input.value.length + '/' + input.maxLength;
     }
 
+    configureKeyboardOrder(input) {
+        const translate = document.querySelector('.translator-translate');
+        const swap = document.querySelector('.switch-button');
+        const inputSpeaker = document.querySelector('.translator-input-play');
+        const outputSpeaker = document.querySelector('.translator-output-play');
+
+        const restoreTabOrder = () => {
+            translate.removeAttribute('tabindex');
+            outputSpeaker.removeAttribute('tabindex');
+        };
+        input.addEventListener('focus', restoreTabOrder, { once: true });
+        outputSpeaker.addEventListener('focus', restoreTabOrder, { once: true });
+
+        const isTab = event => event.key === 'Tab' && !event.defaultPrevented
+            && !event.altKey && !event.ctrlKey && !event.metaKey;
+        let shortcutSpeaker = null;
+
+        translate.addEventListener('keydown', event => {
+            if (!isTab(event) || event.shiftKey) {
+                return;
+            }
+
+            const speaker = dotvvm.state.InputTitle === 'Oostfräisk' ? inputSpeaker : outputSpeaker;
+            if (!speaker.getClientRects().length || (translate.tabIndex > 0 && speaker.tabIndex > 0)) {
+                return;
+            }
+
+            event.preventDefault();
+            shortcutSpeaker = speaker;
+            speaker.focus();
+        });
+
+        for (const speaker of [inputSpeaker, outputSpeaker]) {
+            speaker.addEventListener('keydown', event => {
+                if (speaker !== shortcutSpeaker || !isTab(event)) {
+                    return;
+                }
+
+                // Continue through the input actions after the speaker shortcut.
+                event.preventDefault();
+                (event.shiftKey ? translate : swap).focus();
+            });
+            speaker.addEventListener('blur', () => {
+                shortcutSpeaker = null;
+            });
+        }
+    }
+
     async StartTranslation() {
+        const { InputText, IsLoading } = dotvvm.state;
+        if (IsLoading) {
+            return;
+        }
+
+        dotvvm.patchState({ TranslationErrorMessage: '' });
+        if (!InputText?.trim()) {
+            this.status.textContent = 'Geben Sie einen Text zum Übersetzen ein.';
+            document.getElementById('input').focus();
+            return;
+        }
+
+        this.status.textContent = 'Übersetzung läuft.';
         try {
             await this.context.namedCommands["PrepareTranslation"]();
             await this.context.namedCommands["TranslateAsync"]();
-        } catch (err) {
-            // handle error states
-            dotvvm.patchState({ ErrorMessage: "Translation failed!" });
+            this.status.textContent = dotvvm.state.ShowTranslationFeedback
+                ? 'Übersetzung fertig.'
+                : '';
+        } catch {
+            dotvvm.patchState({
+                IsLoading: false,
+                TranslationErrorMessage: 'Die Übersetzung ist fehlgeschlagen. Bitte versuchen Sie es erneut.'
+            });
+            this.status.textContent = '';
         }
     }
 
     async StartTTS() {
+        const { InputTitle, InputText, OutputText, IsLoading, IsTtsLoading } = dotvvm.state;
+        const text = InputTitle === 'Oostfräisk' ? InputText : OutputText;
+        if (IsLoading || IsTtsLoading || !text?.trim()) {
+            return;
+        }
+
+        this.status.textContent = 'Audio wird vorbereitet.';
         try {
             await this.context.namedCommands["PrepareGenerateSpeech"]();
             await this.context.namedCommands["GenerateSpeechAsync"]();
+            this.status.textContent = '';
             const audio = document.getElementById('ttsAudio');
             if (audio && audio.getAttribute('src')) {
                 audio.hidden = true;
@@ -47,7 +125,8 @@ class App {
                     audio.focus();
                 }
             }
-        } catch (err) {
+        } catch {
+            this.status.textContent = '';
             dotvvm.patchState({ TtsErrorMessage: "Die Sprachausgabe konnte nicht geladen werden. Bitte erneut versuchen.", IsTtsLoading: false });
         }
     }
@@ -79,14 +158,19 @@ class App {
     }
 
     async ClearInput() {
-        charCount.textContent = '0/' + input.maxLength;
+        const input = document.getElementById('input');
         await this.context.namedCommands["ClearInput"]();
+        document.getElementById('charCount').textContent = '0/' + input.maxLength;
+        input.focus();
+        this.status.textContent = 'Eingabe gelöscht.';
     }
 
     async CopyOutput() {
-        var output = document.getElementById('translation');
-        if (output) {
-            navigator.clipboard.writeText(output.value);
+        try {
+            await navigator.clipboard.writeText(document.getElementById('translation').value);
+            this.status.textContent = 'Übersetzung kopiert.';
+        } catch {
+            this.status.textContent = 'Kopieren fehlgeschlagen. Sie können den Text im Feld Übersetzung auswählen.';
         }
     }
 

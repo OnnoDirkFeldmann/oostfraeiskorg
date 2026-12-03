@@ -184,8 +184,13 @@ public class DotvvmStartup : IDotvvmStartup, IDotvvmServiceConfigurator
         config.Resources.Register("dictionaryentry", new ScriptModuleResource(new UrlResourceLocation("~/lib/js/dictionaryentry.js"))
         {
         });
-        config.Resources.Register("translator", new ScriptModuleResource(new UrlResourceLocation("~/lib/js/translator.js"))
+        config.Resources.Register("translator-toolbar", new StylesheetResource
         {
+            Location = new UrlResourceLocation("~/css/translator-toolbar.css?v=2")
+        });
+        config.Resources.Register("translator", new ScriptModuleResource(new UrlResourceLocation("~/lib/js/translator.js?v=2"))
+        {
+            Dependencies = new[] { "translator-toolbar" }
         });
     }
 

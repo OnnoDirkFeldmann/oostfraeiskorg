@@ -21,7 +21,7 @@
         .title-select-wrap {
             position: relative;
             width: fit-content;
-            margin: 0 auto 1rem auto;
+            margin: 0 auto 0.5rem;
         }
 
         .title-select {
@@ -62,56 +62,6 @@
             pointer-events: none;
         }
 
-        .tts-button {
-            position: absolute;
-            top: 4px;
-            right: 38px;
-            background: none;
-            border: none;
-            color: #888;
-            font-size: 1.3rem;
-            cursor: pointer;
-            padding: 0;
-            line-height: 1;
-            z-index: 10;
-            transition: color 0.2s;
-        }
-
-            .tts-button:hover {
-                color: #007bff;
-            }
-
-        .tts-download-button {
-            position: absolute;
-            top: 4px;
-            right: 70px;
-            background: none;
-            border: none;
-            color: #888;
-            font-size: 1.3rem;
-            cursor: pointer;
-            padding: 0;
-            line-height: 1;
-            z-index: 10;
-            transition: color 0.2s;
-        }
-
-            .tts-download-button:hover {
-                color: #007bff;
-            }
-
-        .tts-spinner {
-            position: absolute;
-            top: 4px;
-            right: 38px;
-        }
-
-            .tts-spinner .spinner {
-                width: 1.5rem;
-                height: 1.5rem;
-                border-width: 3px;
-            }
-
         .translation-counter {
             font-size: 0.9rem;
             color: #666;
@@ -136,51 +86,6 @@
             font-size: 0.85rem;
             color: #666;
             margin-top: 0.5rem;
-        }
-
-        .clear-button {
-            position: absolute;
-            top: 8px;
-            right: 12px;
-            background: none;
-            border: none;
-            color: #888;
-            font-size: 1.2rem;
-            cursor: pointer;
-            padding: 0;
-            line-height: 1;
-            z-index: 10;
-        }
-
-            .clear-button:hover {
-                color: #000;
-            }
-
-        .input-wrapper .clear-button {
-            right: 12px;
-        }
-
-        .copy-button {
-            position: absolute;
-            top: 4px;
-            right: 8px;
-            background: none;
-            border: none;
-            color: #888;
-            font-size: 1.2rem;
-            cursor: pointer;
-            padding: 0;
-            line-height: 1;
-            z-index: 10;
-            transition: color 0.2s;
-        }
-
-            .copy-button:hover {
-                color: #007bff;
-            }
-
-        .input-wrapper .copy-button {
-            right: 10px;
         }
 
         .ooversetter-logo {
@@ -221,38 +126,6 @@
             flex-direction: column;
             height: 100%;
             min-height: 100px; /* NEW: Ensures both boxes have a consistent minimum height */
-        }
-
-        .input-wrapper {
-            position: relative;
-            flex-grow: 1;
-            display: flex;
-            flex-direction: column;
-        }
-
-        /* Match the spinner container height */
-        .loading-spinner {
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            height: 100%;
-            min-height: 200px; /* NEW: Ensure spinner matches textbox height */
-            background: #fff;
-            border-radius: 0.5rem;
-            box-shadow: inset 0 0 5px rgba(0,0,0,0.1);
-        }
-
-        .input-box.form-control {
-            flex-grow: 1;
-            border: none;
-            background-color: #fff;
-            box-shadow: inset 0 0 5px rgba(0,0,0,0.1);
-            border-radius: 0.5rem;
-            padding: 1rem;
-            font-size: 1rem;
-            resize: none;
-            min-height: 200px;
-            height: auto;
         }
 
         .button-box {
@@ -310,18 +183,6 @@
             }
         }
 
-        .char-count-inline {
-            position: absolute;
-            bottom: 8px;
-            right: 12px;
-            font-size: 0.75rem;
-            color: #888;
-            pointer-events: none;
-            background: rgba(255,255,255,0.2);
-            padding: 2px 4px;
-            border-radius: 4px;
-        }
-
         .overlay-content {
             position: relative;
             bottom: 0;
@@ -353,7 +214,7 @@
         /* RESPONSIVE - stack on small screens */
         @media (max-width: 768px) {
             .title-select-wrap {
-                margin-bottom: 0.75rem;
+                margin-bottom: 0.375rem;
             }
 
             .title-select {
@@ -398,15 +259,6 @@
                 max-width: 250px;
             }
 
-            .input-box.form-control {
-                height: 100px; /* FIX: Match desktop for visual consistency */
-                min-height: 100px;
-            }
-
-            .loading-spinner {
-                min-height: 100px; /* FIX: Equal height to the textboxes on mobile */
-            }
-
             .button-box .btn-primary {
                 padding: 0.42rem 0.84rem;
                 border-radius: 0.5rem;
@@ -432,40 +284,26 @@
                     font-size: 0.85rem;
                 }
 
-            .tts-button {
-                font-size: 1.3rem;
-                top: 2px;
-                right: 38px;
-            }
-
-            .tts-download-button {
-                font-size: 1.3rem;
-                top: 2px;
-                right: 68px;
-            }
-
-            .tts-spinner {
-                top: 2px;
-                right: 38px;
-            }
-
-                .tts-spinner .spinner {
-                    width: 1.5rem;
-                    height: 1.5rem;
-                }
-
             .translation-counter {
                 font-size: 0.75rem;
             }
         }
     </style>
 
+    <main aria-labelledby="translator-heading">
+    <h1 class="sr-only" id="translator-heading">Ooversetter</h1>
+    <p class="sr-only" id="translator-status" role="status" aria-atomic="true"></p>
     <div class="text-center mt-3">
-        <img src="~/img/ooversetter_logo.png" alt="Ooversetter Logo" class="ooversetter-logo" />
+        <img src="~/img/ooversetter_logo.png" alt="" class="ooversetter-logo" />
         <p class="beta-text text-center">Übersetzer für das Ostfriesische Platt (Beta-Version)</p>
         <p class="tts-ai-notice">Die Sprachausgabe ist KI-generiert.
             <a href="/ki-audio">Audio prüfen</a>
         </p>
+        <div role="status" aria-atomic="true">
+            <p class="tts-ai-notice" Visible="{value: TtsNotice != ''}">
+                <dot:Literal Text="{value: TtsNotice}" />
+            </p>
+        </div>
     </div>
 
     <div class="translation-container">
@@ -476,42 +314,62 @@
                 <div class="translation-frame">
                     <div class="title-select-wrap">
                         <dot:ComboBox DataSource="{value: LanguageOptions}"
-                                        SelectedValue="{value: InputTitle}"
+                                        SelectedValue="{value: InputTitle}" aria-label="Quellsprache"
                                         SelectionChanged="{command: ChangeLanguageSelection()}"
                                         class="form-select title-select" />
                     </div>
-                    <div class="input-wrapper">
+                    <div class="input-wrapper translator-source-editor">
                         <dot:TextBox Text="{value: InputText}" Type="MultiLine" id="input"
+                                        aria-label="Ausgangstext"
+                                        lang="{value: InputTitle == 'Oostfräisk' ? 'frs' : (InputTitle == 'English' ? 'en' : 'de')}"
                                         class="form-control input-box"
                                         placeholder="{value: InputPlaceholderText}"
                                         maxlength="{value: MaximumTextLength}"
                                         Enabled="{value: !IsLoading}" />
-                        <dot:Button Text="×" Click="{staticCommand: _js.InvokeAsync('ClearInput')}" class="clear-button" tabindex="-1" />
-                        <dot:Button Text="🔊"
-                                    Click="{staticCommand: _js.InvokeAsync('StartTTS')}"
-                                    class="tts-button"
-                                    Enabled="{value: InputText != '' && !IsTtsLoading}"
-                                    Visible="{value: InputTitle == 'Oostfräisk' && !IsTtsLoading}"
-                                    title="KI-Sprachausgabe abspielen"
-                                    aria-label="Text mit KI-Stimme vorlesen lassen" />
-                        <dot:Button Text="⬇"
-                                    Click="{staticCommand: _js.InvokeAsync('DownloadTTS')}"
-                                    class="tts-download-button"
-                                    Enabled="{value: TtsAudioUrl != ''}"
-                                    Visible="{value: InputTitle == 'Oostfräisk' && TtsAudioUrl != '' && !IsTtsLoading}"
-                                    title="Audio herunterladen"
-                                    aria-label="Audio-Datei herunterladen" />
-                        <div class="tts-spinner" Visible="{value: IsTtsLoading && InputTitle == 'Oostfräisk'}">
-                            <div class="spinner"></div>
+                        <div class="button-box">
+                            <dot:Button Text="{value: InputTitle == 'Deutsch' ? 'Übersetzen' : (InputTitle == 'English' ? 'translate' : 'ooversetten')}" Click="{staticCommand: _js.InvokeAsync('StartTranslation')}" class="btn btn-primary translator-translate"
+                                        tabindex="1" />
+                            <dot:Button Text="⇄" aria-label="Übersetzungsrichtung wechseln" Click="{command: SwitchTranslationMode()}" class="btn btn-primary switch-button" />
                         </div>
-                        <span id="charCount" class="char-count-inline">
-                            0/
-                            <dot:Literal Text="{value: MaximumTextLength}" />
-                        </span>
-                    </div>
-                    <div class="button-box">
-                        <dot:Button Text="{value: InputTitle == 'Deutsch' ? 'Übersetzen' : (InputTitle == 'English' ? 'translate' : 'ooversetten')}" Click="{staticCommand: _js.InvokeAsync('StartTranslation')}" class="btn btn-primary" />
-                        <dot:Button Text="⇄" Click="{command: SwitchTranslationMode()}" class="btn btn-primary switch-button" />
+                        <div class="{value: InputTitle == 'Oostfräisk' && OmniVoiceEnabled ? 'translator-editor-footer translator-editor-footer-with-voice' : 'translator-editor-footer'}">
+                            <div class="translator-speech-tools" Visible="{value: InputTitle == 'Oostfräisk'}">
+                                <div class="translator-speech-picker">
+                                    <dot:Button ButtonTagName="button" class="translator-editor-tool translator-speech-play translator-input-play"
+                                                Click="{staticCommand: _js.InvokeAsync('StartTTS')}"
+                                                aria-disabled="{value: InputText == '' || IsLoading || IsTtsLoading ? 'true' : 'false'}"
+                                                title="{value: SpeechToolbar.Listen}" aria-label="{value: SpeechToolbar.Listen}"
+                                                aria-busy="{value: IsTtsLoading ? 'true' : 'false'}">
+                                        <span aria-hidden="true" Visible="{value: !IsTtsLoading}">🔊</span>
+                                        <span class="spinner" aria-hidden="true" Visible="{value: IsTtsLoading}"></span>
+                                    </dot:Button>
+                                    <div class="translator-voice-picker" Visible="{value: OmniVoiceEnabled}">
+                                        <dot:ComboBox DataSource="{value: SpeechToolbar.Voices}"
+                                                      aria-label="{value: SpeechToolbar.Voice}" title="{value: SpeechToolbar.Voice}"
+                                                      ItemTextBinding="{value: Label}" ItemValueBinding="{value: Key}"
+                                                      SelectedValue="{value: TtsVoice}" Enabled="{value: !IsTtsLoading}"
+                                                      SelectionChanged="{command: ClearSpeechResult()}" />
+                                    </div>
+                                </div>
+                                <dot:Button ButtonTagName="button" class="translator-editor-tool"
+                                            Click="{staticCommand: _js.InvokeAsync('DownloadTTS')}"
+                                            Enabled="{value: TtsAudioUrl != '' && !IsTtsLoading}"
+                                            title="{value: SpeechToolbar.Download}" aria-label="{value: SpeechToolbar.Download}">
+                                    <span aria-hidden="true">⬇</span>
+                                </dot:Button>
+                            </div>
+                            <div class="translator-text-tools">
+                                <dot:Button ButtonTagName="button" class="translator-editor-tool"
+                                            Click="{staticCommand: _js.InvokeAsync('ClearInput')}"
+                                            Enabled="{value: InputText != '' && !IsLoading}"
+                                            title="{value: SpeechToolbar.Clear}" aria-label="{value: SpeechToolbar.Clear}">
+                                    <span aria-hidden="true">×</span>
+                                </dot:Button>
+                                <span id="charCount" class="translator-char-count">
+                                    0/
+                                    <dot:Literal Text="{value: MaximumTextLength}" />
+                                </span>
+                            </div>
+                        </div>
                     </div>
                 </div>
             </div>
@@ -521,61 +379,86 @@
                 <div class="translation-frame">
                     <div class="title-select-wrap">
                         <dot:ComboBox DataSource="{value: LanguageOptions}"
-                                        SelectedValue="{value: TranslationTitle}"
+                                        SelectedValue="{value: TranslationTitle}" aria-label="Zielsprache"
                                         SelectionChanged="{command: ChangeLanguageSelection()}"
                                         class="form-select title-select" />
                     </div>
                     <div class="input-wrapper">
-                        <dot:TextBox Text="{value: OutputText}" Type="MultiLine" Enabled="false" id="translation"
+                        <dot:TextBox Text="{value: OutputText}" Type="MultiLine" readonly="readonly" id="translation"
+                                        aria-label="Übersetzung"
+                                        lang="{value: TranslationTitle == 'Oostfräisk' ? 'frs' : (TranslationTitle == 'English' ? 'en' : 'de')}"
                                         class="form-control input-box"
                                         placeholder="{value: TranslationPlaceholderText}"
                                         Visible="{value: !IsLoading}" />
-                        <dot:Button Text="⧉" Click="{staticCommand: _js.InvokeAsync('CopyOutput')}" class="copy-button" tabindex="-1" />
-                        <dot:Button Text="🔊"
-                                    Click="{staticCommand: _js.InvokeAsync('StartTTS')}"
-                                    class="tts-button"
-                                    Enabled="{value: OutputText != '' && !IsTtsLoading}"
-                                    Visible="{value: TranslationTitle == 'Oostfräisk' && !IsTtsLoading}"
-                                    title="KI-Sprachausgabe abspielen"
-                                    aria-label="Übersetzung mit KI-Stimme vorlesen lassen" />
-                        <dot:Button Text="⬇"
-                                    Click="{staticCommand: _js.InvokeAsync('DownloadTTS')}"
-                                    class="tts-download-button"
-                                    Enabled="{value: TtsAudioUrl != ''}"
-                                    Visible="{value: TranslationTitle == 'Oostfräisk' && TtsAudioUrl != '' && !IsTtsLoading}"
-                                    title="Audio herunterladen"
-                                    aria-label="Audio-Datei herunterladen" />
-
-                        <div class="tts-spinner" Visible="{value: IsTtsLoading && TranslationTitle == 'Oostfräisk'}">
+                        <div class="loading-spinner" aria-hidden="true" Visible="{value: IsLoading}">
                             <div class="spinner"></div>
                         </div>
-
-                        <div class="loading-spinner" Visible="{value: IsLoading}">
-                            <div class="spinner"></div>
+                        <div class="translator-editor-footer">
+                            <div class="translator-speech-tools" Visible="{value: TranslationTitle == 'Oostfräisk'}">
+                                <div class="translator-speech-picker">
+                                    <dot:Button ButtonTagName="button" class="translator-editor-tool translator-speech-play translator-output-play"
+                                                Click="{staticCommand: _js.InvokeAsync('StartTTS')}"
+                                                tabindex="2"
+                                                aria-disabled="{value: OutputText == '' || IsLoading || IsTtsLoading ? 'true' : 'false'}"
+                                                title="{value: SpeechToolbar.Listen}" aria-label="{value: SpeechToolbar.Listen}"
+                                                aria-busy="{value: IsTtsLoading ? 'true' : 'false'}">
+                                        <span aria-hidden="true" Visible="{value: !IsTtsLoading}">🔊</span>
+                                        <span class="spinner" aria-hidden="true" Visible="{value: IsTtsLoading}"></span>
+                                    </dot:Button>
+                                    <div class="translator-voice-picker" Visible="{value: OmniVoiceEnabled}">
+                                        <dot:ComboBox DataSource="{value: SpeechToolbar.Voices}"
+                                                      aria-label="{value: SpeechToolbar.Voice}" title="{value: SpeechToolbar.Voice}"
+                                                      ItemTextBinding="{value: Label}" ItemValueBinding="{value: Key}"
+                                                      SelectedValue="{value: TtsVoice}" Enabled="{value: !IsTtsLoading}"
+                                                      SelectionChanged="{command: ClearSpeechResult()}" />
+                                    </div>
+                                </div>
+                                <dot:Button ButtonTagName="button" class="translator-editor-tool"
+                                            Click="{staticCommand: _js.InvokeAsync('DownloadTTS')}"
+                                            Enabled="{value: TtsAudioUrl != '' && !IsTtsLoading}"
+                                            title="{value: SpeechToolbar.Download}" aria-label="{value: SpeechToolbar.Download}">
+                                    <span aria-hidden="true">⬇</span>
+                                </dot:Button>
+                            </div>
+                            <div class="translator-text-tools">
+                                <dot:Button ButtonTagName="button" class="translator-editor-tool"
+                                            Click="{staticCommand: _js.InvokeAsync('CopyOutput')}"
+                                            Enabled="{value: OutputText != '' && !IsLoading}"
+                                            title="{value: SpeechToolbar.Copy}" aria-label="{value: SpeechToolbar.Copy}">
+                                    <span aria-hidden="true">⧉</span>
+                                </dot:Button>
+                            </div>
                         </div>
                     </div>
 
                     <audio controls src="{value: TtsAudioUrl}" hidden id="ttsAudio" tabindex="0" aria-label="KI-Sprachausgabe"></audio>
 
                     <!-- Feedback -->
-                    <div class="{value: ShowTranslationFeedback ? 'overlay-content text-center show' : 'overlay-content text-center'}">
-                        <span>War die Übersetzung richtig?</span>
+                    <div class="overlay-content text-center show" role="group" aria-labelledby="feedback-question"
+                         aria-describedby="feedback-notice" Visible="{value: ShowTranslationFeedback}">
+                        <span id="feedback-question">War die Übersetzung richtig?</span>
                         <div>
-                            <dot:Button Text="✔" Click="{command: ReportTranslationSuccess()}" class="btn btn-success mx-2" />
-                            <dot:Button Text="✘" Click="{command: ReportTranslationIssue()}" class="btn btn-danger mx-2" />
+                            <dot:Button Text="✔" aria-label="Übersetzung ist richtig" Click="{command: ReportTranslationSuccess()}" class="btn btn-success mx-2" />
+                            <dot:Button Text="✘" aria-label="Fehler in der Übersetzung melden" Click="{command: ReportTranslationIssue()}" class="btn btn-danger mx-2" />
                         </div>
                     </div>
                 </div>
-                <p class="{value: true ? 'text-center feedback-notice' : 'd-none'}">
+                <p class="text-center feedback-notice" id="feedback-notice">
                     Mit dem Absenden Ihres Feedbacks stimmen Sie zu, dass Ihre Eingaben und die Übersetzungen gespeichert werden, um unsere Dienste zu verbessern.
                 </p>
 
             </div>
         </div>
     </div>
-        <p class="tts-error text-center" role="alert" Visible="{value: TtsErrorMessage != ''}">
+    <div role="alert" aria-atomic="true">
+        <p class="tts-error text-center" Visible="{value: TranslationErrorMessage != ''}">
+            <dot:Literal Text="{value: TranslationErrorMessage}" />
+        </p>
+        <p class="tts-error text-center" Visible="{value: TtsErrorMessage != ''}">
             <dot:Literal Text="{value: TtsErrorMessage}" />
         </p>
+    </div>
     <p class="beta-text text-center">Der Übersetzer befindet sich noch in der Beta-Phase. Übersetzungen können fehlerhaft sein.</p>
 
+</main>
 </dot:Content>

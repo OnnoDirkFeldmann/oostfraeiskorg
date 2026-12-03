@@ -104,7 +104,7 @@ public sealed class HuggingFaceSpaceWakeup
             return;
         if (response.StatusCode == HttpStatusCode.Unauthorized || response.StatusCode == HttpStatusCode.Forbidden)
             throw new InvalidOperationException(operation == "restart"
-                ? $"TTS Hub restart denied (HTTP {(int)response.StatusCode}). TranslatorConfig:TtsRestartToken (or BearerToken when omitted) must belong to the Space owner and allow restarting VanModers114/East_Frisian_TTS."
+                ? $"TTS Hub restart denied (HTTP {(int)response.StatusCode}). TranslatorConfig:TtsRestartToken (or BearerToken when omitted) must have permission to restart the requested Space."
                 : $"TTS Hub runtime check denied (HTTP {(int)response.StatusCode}). Check TranslatorConfig:BearerToken has read access to the TTS Space.");
         throw new InvalidOperationException($"TTS Hub {operation} failed with HTTP {(int)response.StatusCode}.");
     }
