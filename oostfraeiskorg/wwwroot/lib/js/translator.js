@@ -18,7 +18,7 @@ class App {
         input.addEventListener('input', () => {
             this.status.textContent = '';
             charCount.textContent = input.value.length + '/' + input.maxLength;
-            dotvvm.patchState({ TranslationErrorMessage: '', TtsAudioUrl: "", TtsErrorMessage: "", TtsNotice: "" });
+            dotvvm.patchState({ TranslationErrorMessage: '', TtsAudioUrl: "", TtsErrorMessage: "" });
         });
 
         charCount.textContent = input.value.length + '/' + input.maxLength;

@@ -46,10 +46,7 @@ public class TranslatorTestViewModel : MasterPageViewModel
     [Bind(Direction.ServerToClient)]
     public string TranslationErrorMessage { get; set; } = "";
     public string TtsErrorMessage { get; set; } = "";
-    [Bind(Direction.ServerToClient)]
-    public string TtsNotice { get; set; } = "";
     public bool IsTtsLoading { get; set; } = false;
-    public bool OmniVoiceEnabled => ttsService.OmniEnabled;
     public TranslatorSpeechLabels SpeechToolbar => TranslatorSpeechLabels.For(InputTitle);
     public string TtsVoice { get; set; } = TtsService.FemaleVoice;
     public int TranslationCount { get; set; }
@@ -227,7 +224,6 @@ public class TranslatorTestViewModel : MasterPageViewModel
     {
         TtsAudioUrl = "";
         TtsErrorMessage = "";
-        TtsNotice = "";
     }
 
     public async Task GenerateSpeechAsync()
@@ -241,10 +237,7 @@ public class TranslatorTestViewModel : MasterPageViewModel
             if (string.IsNullOrWhiteSpace(textToSpeak))
                 return;
 
-            var speech = await ttsService.SynthesizeAsync(textToSpeak, TtsVoice);
-            TtsAudioUrl = speech.DataUrl;
-            if (speech.UsingFallback)
-                TtsNotice = "OmniVoice ist momentan nicht verfügbar. Die Piper-Ersatzstimme wird verwendet.";
+            TtsAudioUrl = await ttsService.SynthesizeAsync(textToSpeak, TtsVoice);
         }
         catch (Exception ex)
         {

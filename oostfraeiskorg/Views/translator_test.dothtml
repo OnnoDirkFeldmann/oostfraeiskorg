@@ -299,11 +299,6 @@
         <p class="tts-ai-notice">Die Sprachausgabe ist KI-generiert.
             <a href="/ki-audio">Audio prüfen</a>
         </p>
-        <div role="status" aria-atomic="true">
-            <p class="tts-ai-notice" Visible="{value: TtsNotice != ''}">
-                <dot:Literal Text="{value: TtsNotice}" />
-            </p>
-        </div>
     </div>
 
     <div class="translation-container">
@@ -331,7 +326,7 @@
                                         tabindex="1" />
                             <dot:Button Text="⇄" aria-label="Übersetzungsrichtung wechseln" Click="{command: SwitchTranslationMode()}" class="btn btn-primary switch-button" />
                         </div>
-                        <div class="{value: InputTitle == 'Oostfräisk' && OmniVoiceEnabled ? 'translator-editor-footer translator-editor-footer-with-voice' : 'translator-editor-footer'}">
+                        <div class="{value: InputTitle == 'Oostfräisk' ? 'translator-editor-footer translator-editor-footer-with-voice' : 'translator-editor-footer'}">
                             <div class="translator-speech-tools" Visible="{value: InputTitle == 'Oostfräisk'}">
                                 <div class="translator-speech-picker">
                                     <dot:Button ButtonTagName="button" class="translator-editor-tool translator-speech-play translator-input-play"
@@ -342,7 +337,7 @@
                                         <span aria-hidden="true" Visible="{value: !IsTtsLoading}">🔊</span>
                                         <span class="spinner" aria-hidden="true" Visible="{value: IsTtsLoading}"></span>
                                     </dot:Button>
-                                    <div class="translator-voice-picker" Visible="{value: OmniVoiceEnabled}">
+                                    <div class="translator-voice-picker">
                                         <dot:ComboBox DataSource="{value: SpeechToolbar.Voices}"
                                                       aria-label="{value: SpeechToolbar.Voice}" title="{value: SpeechToolbar.Voice}"
                                                       ItemTextBinding="{value: Label}" ItemValueBinding="{value: Key}"
@@ -405,7 +400,7 @@
                                         <span aria-hidden="true" Visible="{value: !IsTtsLoading}">🔊</span>
                                         <span class="spinner" aria-hidden="true" Visible="{value: IsTtsLoading}"></span>
                                     </dot:Button>
-                                    <div class="translator-voice-picker" Visible="{value: OmniVoiceEnabled}">
+                                    <div class="translator-voice-picker">
                                         <dot:ComboBox DataSource="{value: SpeechToolbar.Voices}"
                                                       aria-label="{value: SpeechToolbar.Voice}" title="{value: SpeechToolbar.Voice}"
                                                       ItemTextBinding="{value: Label}" ItemValueBinding="{value: Key}"
