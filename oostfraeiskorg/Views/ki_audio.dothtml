@@ -41,6 +41,18 @@
             <a href="/audio-check/model-info.json">Modellinformationen</a> ·
             <a href="/audio-check/LICENSE-AudioSeal.txt">AudioSeal-Lizenz</a> ·
             <a href="/audio-check/LICENSE-ONNXRuntime.txt">ONNX-Runtime-Lizenz</a></p>
+        <section aria-labelledby="licenses">
+            <h3 id="licenses">Quellen und Lizenzen</h3>
+            <p>Übersetzung mit einem auf Meta NLLB-200 basierenden
+                <a href="https://huggingface.co/VanModers114/East_Frisian_NLLB_Model">Ooversetter-Modell</a>
+                unter <a href="https://creativecommons.org/licenses/by-nc/4.0/deed.de">CC BY-NC 4.0</a>.
+                <a href="https://github.com/VanModers/oostfraeisk_ooversetter#training-data">Trainingsdaten und Quellen</a>.</p>
+            <p>Sprachausgabe mit dem <a href="https://huggingface.co/VanModers114/East_Frisian_OmniVoice">Ostfriesisch-Adapter</a>
+                auf Basis von <a href="https://huggingface.co/k2-fsa/OmniVoice/blob/c5fdb5ccb189668d56333f77ba2629f4cd7535f4/README.md#license">OmniVoice (CC BY-NC)</a>.</p>
+            <p>Built with Higgs Materials licensed from Boson AI USA, Inc., Copyright Boson AI USA, Inc., All Rights Reserved and Meta Llama 3 licensed under the Meta Llama 3 Community License, Copyright Meta Platforms, Inc., All Right Reserved. Based on Meta Llama 3.
+                <a href="https://huggingface.co/k2-fsa/OmniVoice/blob/c5fdb5ccb189668d56333f77ba2629f4cd7535f4/audio_tokenizer/LICENSE">Higgs Audio 2</a> ·
+                <a href="https://github.com/meta-llama/llama3/blob/main/LICENSE">Meta Llama 3</a>.</p>
+        </section>
         <p><a href="/translator">Zurück zum Ooversetter</a></p>
     </div>
     <script type="module" src="/audio-check/check.js"></script>
